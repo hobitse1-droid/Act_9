@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Simulador de Evaluación de Equipo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h1>Simulador de Evaluación de Equipo</h1>
+  <div class="container">
+    <form id="formEquipo">
+      <label>Comunicación:</label>
+      <select name="comunicacion">
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+
+      <label>Confianza:</label>
+      <select name="confianza">
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+
+      <label>Resolución de conflictos:</label>
+      <select name="conflictos">
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+
+      <label>Toma de decisiones:</label>
+      <select name="decisiones">
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+
+      <label>Roles y responsabilidades:</label>
+      <select name="roles">
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+
+      <label>Colaboración:</label>
+      <select name="colaboracion">
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+
+      <label>Compromiso con los objetivos:</label>
+      <select name="compromiso">
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+
+      <label>Resultados:</label>
+      <select name="resultados">
+        <option value="1">1</option><option value="2">2</option>
+        <option value="3">3</option><option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+
+      <button type="button" onclick="evaluarEquipo()">Evaluar Equipo</button>
+    </form>
+
+    <div id="resultado" class="resultado"></div>
+    <canvas id="grafica" width="400" height="400"></canvas>
+  </div>
+
+  <script>
+    let chartInstance = null;
+
+    function evaluarEquipo() {
+      const form = document.getElementById('formEquipo');
+      let total = 0;
+      let valores = [];
+
+      for (let i = 0; i < form.elements.length; i++) {
+        if (form.elements[i].tagName === "SELECT") {
+          let val = parseInt(form.elements[i].value);
+          total += val;
+          valores.push(val);
+        }
+      }
+
+      const resultadoDiv = document.getElementById('resultado');
+      const body = document.body;
+      let mensaje = "";
+      let emoji = "";
+
+      if (total >= 32) {
+        mensaje = "¡Excelente! Es un muy buen equipo.";
+        resultadoDiv.className = "resultado bueno";
+        body.style.background = "#28a745"; // verde semáforo
+        emoji = "😃";
+      } else if (total >= 20) {
+        mensaje = "El equipo es regular, puede mejorar.";
+        resultadoDiv.className = "resultado regular";
+        body.style.background = "#ffc107"; // amarillo semáforo
+        emoji = "😐";
+      } else {
+        mensaje = "El equipo tiene muchas áreas débiles.";
+        resultadoDiv.className = "resultado malo";
+        body.style.background = "#dc3545"; // rojo semáforo
+        emoji = "😡";
+      }
+
+      resultadoDiv.textContent = mensaje + " " + emoji;
+
+      // Gráfica de pastel
+      const ctx = document.getElementById('grafica').getContext('2d');
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+      chartInstance = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: ["Comunicación","Confianza","Conflictos","Decisiones","Roles","Colaboración","Compromiso","Resultados"],
+          datasets: [{
+            data: valores,
+            backgroundColor: [
+              "#007bff","#6f42c1","#17a2b8","#ffc107",
+              "#28a745","#fd7e14","#20c997","#dc3545"
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
+

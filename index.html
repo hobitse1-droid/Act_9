@@ -74,73 +74,126 @@
   </div>
 
   <script>
-    let chartInstance = null;
+  let chartInstance = null;
 
-    function evaluarEquipo() {
-      const form = document.getElementById('formEquipo');
-      let total = 0;
-      let valores = [];
+  function evaluarEquipo() {
+    const form = document.getElementById('formEquipo');
+    let total = 0;
+    let valores = [];
+    let etiquetas = [
+      "Comunicación","Confianza","Resolución de conflictos",
+      "Toma de decisiones","Roles y responsabilidades",
+      "Colaboración","Compromiso con los objetivos","Resultados"
+    ];
 
-      for (let i = 0; i < form.elements.length; i++) {
-        if (form.elements[i].tagName === "SELECT") {
-          let val = parseInt(form.elements[i].value);
-          total += val;
-          valores.push(val);
+    // Recolectar valores
+    for (let i = 0; i < form.elements.length; i++) {
+      if (form.elements[i].tagName === "SELECT") {
+        let val = parseInt(form.elements[i].value);
+        total += val;
+        valores.push(val);
+      }
+    }
+
+    const resultadoDiv = document.getElementById('resultado');
+    const body = document.body;
+    let mensaje = "";
+    let emoji = "";
+
+    // Mensaje general
+    if (total >= 32) {
+      mensaje = "¡Excelente! Es un muy buen equipo.";
+      resultadoDiv.className = "resultado bueno";
+      body.style.background = "#28a745"; // verde
+      emoji = "😃";
+    } else if (total >= 20) {
+      mensaje = "El equipo es regular, puede mejorar.";
+      resultadoDiv.className = "resultado regular";
+      body.style.background = "#ffc107"; // amarillo
+      emoji = "😐";
+    } else {
+      mensaje = "El equipo tiene muchas áreas débiles.";
+      resultadoDiv.className = "resultado malo";
+      body.style.background = "#dc3545"; // rojo
+      emoji = "😡";
+    }
+
+    // Retroalimentación específica
+    let recomendaciones = [];
+    let felicitaciones = [];
+
+    for (let i = 0; i < valores.length; i++) {
+      if (valores[i] <= 2) {
+        switch(etiquetas[i]) {
+          case "Comunicación":
+            recomendaciones.push("Mejorar la comunicación interna para evitar malentendidos.");
+            break;
+          case "Confianza":
+            recomendaciones.push("Fomentar la confianza entre los miembros del equipo.");
+            break;
+          case "Resolución de conflictos":
+            recomendaciones.push("Desarrollar estrategias claras para resolver conflictos de manera constructiva.");
+            break;
+          case "Toma de decisiones":
+            recomendaciones.push("Involucrar más al equipo en la toma de decisiones.");
+            break;
+          case "Roles y responsabilidades":
+            recomendaciones.push("Definir mejor los roles y responsabilidades de cada integrante.");
+            break;
+          case "Colaboración":
+            recomendaciones.push("Promover la colaboración en proyectos y tareas.");
+            break;
+          case "Compromiso con los objetivos":
+            recomendaciones.push("Reforzar el compromiso con los objetivos comunes.");
+            break;
+          case "Resultados":
+            recomendaciones.push("Enfocarse en alcanzar resultados más consistentes.");
+            break;
         }
+      } else if (valores[i] >= 4) {
+        felicitaciones.push(`¡Muy bien en ${etiquetas[i]}! El equipo demuestra fortaleza en este aspecto.`);
       }
+    }
 
-      const resultadoDiv = document.getElementById('resultado');
-      const body = document.body;
-      let mensaje = "";
-      let emoji = "";
+    // Construir mensaje final
+    let html = mensaje + " " + emoji;
+    if (recomendaciones.length > 0) {
+      html += "<br><br><strong>Áreas de mejora:</strong><ul>" + recomendaciones.map(r => "<li>" + r + "</li>").join("") + "</ul>";
+    }
+    if (felicitaciones.length > 0) {
+      html += "<br><strong>Puntos fuertes:</strong><ul>" + felicitaciones.map(f => "<li>" + f + "</li>").join("") + "</ul>";
+    }
 
-      if (total >= 32) {
-        mensaje = "¡Excelente! Es un muy buen equipo.";
-        resultadoDiv.className = "resultado bueno";
-        body.style.background = "#28a745"; // verde semáforo
-        emoji = "😃";
-      } else if (total >= 20) {
-        mensaje = "El equipo es regular, puede mejorar.";
-        resultadoDiv.className = "resultado regular";
-        body.style.background = "#ffc107"; // amarillo semáforo
-        emoji = "😐";
-      } else {
-        mensaje = "El equipo tiene muchas áreas débiles.";
-        resultadoDiv.className = "resultado malo";
-        body.style.background = "#dc3545"; // rojo semáforo
-        emoji = "😡";
-      }
+    resultadoDiv.innerHTML = html;
 
-      resultadoDiv.textContent = mensaje + " " + emoji;
-
-      // Gráfica de pastel
-      const ctx = document.getElementById('grafica').getContext('2d');
-      if (chartInstance) {
-        chartInstance.destroy();
-      }
-      chartInstance = new Chart(ctx, {
-        type: 'pie',
-        data: {
-          labels: ["Comunicación","Confianza","Conflictos","Decisiones","Roles","Colaboración","Compromiso","Resultados"],
-          datasets: [{
-            data: valores,
-            backgroundColor: [
-              "#007bff","#6f42c1","#17a2b8","#ffc107",
-              "#28a745","#fd7e14","#20c997","#dc3545"
-            ]
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: {
-            legend: {
-              position: 'bottom'
-            }
+    // Gráfica de pastel
+    const ctx = document.getElementById('grafica').getContext('2d');
+    if (chartInstance) {
+      chartInstance.destroy();
+    }
+    chartInstance = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: etiquetas,
+        datasets: [{
+          data: valores,
+          backgroundColor: [
+            "#007bff","#6f42c1","#17a2b8","#ffc107",
+            "#28a745","#fd7e14","#20c997","#dc3545"
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
           }
         }
-      });
-    }
-  </script>
+      }
+    });
+  }
+</script>
 </body>
 </html>
 
